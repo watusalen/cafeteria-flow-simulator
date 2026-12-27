@@ -3,12 +3,11 @@ import { SimulatorI } from "./adapter/interfaces/simulator-interface";
 import { SimulationEngineAdapter } from "./adapter/simulation-engine-adapter";
 import { SimulationManagementAdapter } from "./adapter/simulation-management-adapter";
 import { SimulationRepository } from "./domain/data-management/simulation-repository";
-import { SystemSimulator } from "./domain/simulation-engine/simulator/system_simulator";
+import { SystemSimulator } from "./domain/simulation-engine/simulator/system-simulator";
 import { SimulationEngineAdapterI } from "./view/interfaces/simulation-engine-adapter-interface";
 import { SimulationManagementAdapterI } from "./view/interfaces/simulation-management-adapter-interface";
 
 //injeção de dependências
-console.log("Injeção de dependências");
 const repository : SimulationRepositoryI = new SimulationRepository();
 const simulator : SimulatorI = new SystemSimulator;
 const management : SimulationManagementAdapterI = new SimulationManagementAdapter(repository);

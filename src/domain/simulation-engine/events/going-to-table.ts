@@ -35,18 +35,13 @@ export class GoingToTable extends Event {
      * e agenda a ida para casa após o tempo na mesa.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Transição do Atendimento para a Mesa: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: move o estudante do atendimento para a mesa
         const student: Student = this.cafeteria.moveStudentFromServiceToTable();
 
         // Variáveis de controle e circunstâncias para gerar novos eventos
         const hasTableAvaliable: boolean = this.cafeteria.hasTableAvaliable();
-        const hasSomeoneInInternalQueue: boolean = this.cafeteria.hasSomeoneInInternalQueue();
-        const serviceAreLocked: boolean = this.cafeteria.checkServiceLocked();
         const timeInTable: number = this.getTimeStamp() + student.getTableTime();
-        const hasSomeoneInService: boolean = this.cafeteria.hasSomeoneInService();
         const tableOccupancy : number = this.cafeteria.checkManyStudentsAreInTable();
 
         // Se não houver mesas disponíveis, agenda o bloqueio do serviço
@@ -56,7 +51,7 @@ export class GoingToTable extends Event {
         }
 
         // Se o serviço estiver desbloqueado e houver estudantes na fila interna, agenda a ida para o serviço
-        if (!serviceAreLocked && hasSomeoneInInternalQueue && !hasSomeoneInService && hasTableAvaliable) {
+        if (this.cafeteria.canStartService()) {
             const scheduling02: Event = new GoingToService(this.getTimeStamp(), this.cafeteria, this.machine);
             this.machine.addEvent(scheduling02);
         }
@@ -66,8 +61,6 @@ export class GoingToTable extends Event {
         this.machine.addEvent(scheduling03);
 
         //Observações
-        if(student){
-            this.machine.getObservator().observeMaxTableOcuppancy(tableOccupancy);
-        }
+        this.machine.getObservator().observeMaxTableOcuppancy(tableOccupancy);
     }
 }

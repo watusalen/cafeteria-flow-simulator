@@ -38,9 +38,7 @@ export class EventMachine {
     public processEvents(): void {
         this.getObservator().realStartTime = Date.now();
         while (this.eventQueue.length > 0) {
-            // Ordena a fila de eventos pelo timestamp
-            this.eventQueue.sort((event1, event2) => event1.getTimeStamp() - event2.getTimeStamp());
-            // Remove e processa o próximo evento
+            // A fila já está ordenada por timestamp (ver addEvent): pega o próximo evento
             const event: Event = this.eventQueue.shift()!;
             event.processEvent();
             // Atualiza o tempo de simulação
@@ -53,10 +51,23 @@ export class EventMachine {
      * @public
      * @method addEvent
      * @param {Event} event - O evento a ser adicionado à fila.
-     * @description Adiciona um evento à fila de eventos.
+     * @description Adiciona um evento à fila, mantendo-a ordenada por timestamp.
+     * Eventos com o mesmo timestamp são processados na ordem em que foram adicionados.
      */
     public addEvent(event: Event): void {
-        this.eventQueue.push(event);
+        const timestamp = event.getTimeStamp();
+        // Busca binária pela posição logo após o último evento de timestamp menor ou igual.
+        let low = 0;
+        let high = this.eventQueue.length;
+        while (low < high) {
+            const middle = (low + high) >>> 1;
+            if (this.eventQueue[middle].getTimeStamp() <= timestamp) {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+        this.eventQueue.splice(low, 0, event);
     }
 
     /**

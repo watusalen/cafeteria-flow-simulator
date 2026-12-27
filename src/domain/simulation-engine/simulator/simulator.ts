@@ -8,6 +8,10 @@ import { ObserveInternalQueue } from "../events/observe-internal-queue";
 import { ObserveExternalQueue } from "../events/observe-external-queue";
 import { ObserveTable } from "../events/observe-table";
 import { SimulationResults } from "@/domain/data-management/Entities/simulation-results";
+import { Event } from "../events/event";
+
+/** Quantidade de observações de cada métrica por intervalo de chegadas (IAR). */
+const OBSERVATIONS_PER_SERVICE_INTERVAL = 20;
 
 /**
  * @class Simulator
@@ -65,13 +69,20 @@ export class Simulator {
      * @description Configura os eventos de observação da fila externa em intervalos regulares.
      */
     private configureExternalQueueObservation() {
-        let intervalBetweenObservations : number = this.simulation.parameters.serviceInterval;
-        intervalBetweenObservations = intervalBetweenObservations / 20;
-        const quantityOfObservations: number = this.simulation.parameters.serviceInterval / intervalBetweenObservations;
-        for (let i = 0; i < quantityOfObservations; i++) {
-            const instantObservation = (i + 1) * intervalBetweenObservations;
-            const eventObservation = new ObserveExternalQueue(instantObservation, this.cafeteria, this.machine);
-            this.machine.addEvent(eventObservation);
+        this.scheduleObservations((timestamp) => new ObserveExternalQueue(timestamp, this.cafeteria, this.machine));
+    }
+
+    /**
+     * @private
+     * @method scheduleObservations
+     * @param {Function} createObservation - Fábrica do evento de observação para um dado instante.
+     * @description Agenda OBSERVATIONS_PER_SERVICE_INTERVAL observações igualmente espaçadas
+     * ao longo do intervalo de chegadas (IAR).
+     */
+    private scheduleObservations(createObservation: (timestamp: number) => Event): void {
+        const interval = this.simulation.parameters.serviceInterval / OBSERVATIONS_PER_SERVICE_INTERVAL;
+        for (let i = 1; i <= OBSERVATIONS_PER_SERVICE_INTERVAL; i++) {
+            this.machine.addEvent(createObservation(i * interval));
         }
     }
 
@@ -81,14 +92,7 @@ export class Simulator {
      * @description Configura os eventos de observação da fila interna em intervalos regulares.
      */
     private configureInternalQueueObservation() {
-        let intervalBetweenObservations : number = this.simulation.parameters.serviceInterval;
-        intervalBetweenObservations = intervalBetweenObservations / 20;
-        const quantityOfObservations: number = this.simulation.parameters.serviceInterval / intervalBetweenObservations;
-        for (let i = 0; i < quantityOfObservations; i++) {
-            const instantObservation = (i + 1) * intervalBetweenObservations;
-            const eventObservation = new ObserveInternalQueue(instantObservation, this.cafeteria, this.machine);
-            this.machine.addEvent(eventObservation);
-        }
+        this.scheduleObservations((timestamp) => new ObserveInternalQueue(timestamp, this.cafeteria, this.machine));
     }
 
     /**
@@ -97,14 +101,7 @@ export class Simulator {
      * @description Configura os eventos de observação da ocupação das mesas em intervalos regulares.
      */
     private configureTableOcupancyObservation() {
-        let intervalBetweenObservations : number = this.simulation.parameters.serviceInterval;
-        intervalBetweenObservations = intervalBetweenObservations / 20;
-        const quantityOfObservations: number = this.simulation.parameters.serviceInterval / intervalBetweenObservations;
-        for (let i = 0; i < quantityOfObservations; i++) {
-            const instantObservation = (i + 1) * intervalBetweenObservations;
-            const eventObservation = new ObserveTable(instantObservation, this.cafeteria, this.machine);
-            this.machine.addEvent(eventObservation);
-        }
+        this.scheduleObservations((timestamp) => new ObserveTable(timestamp, this.cafeteria, this.machine));
     }
 
     /**
@@ -147,13 +144,10 @@ export class Simulator {
      * @description Inicia a simulação, processa os eventos e computa os resultados.
      */
     public startSimulation() {
-        console.log(`Simulação iniciada.`);
         this.machine.processEvents();
         const results: SimulationResults = this.machine.getObservator().computeResults();
         results.simulationDuration = Math.floor(this.machine.getSimulationTime() * 100) / 100;
         this.simulation.results = results;
-        console.log(`Simulação finalizada. Tempo real: ${this.simulation.results.simulationDurationReal}`);
-        console.log(results);
     }
 
     /**

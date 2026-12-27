@@ -28,10 +28,11 @@ export class LockService extends Event {
      * Bloqueia o serviço de atendimento no refeitório.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Atendimento trancado: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: bloqueia o serviço
-        this.cafeteria.lockTheService();
+        // Idempotente: o atendimento pode já estar trancado por outro evento de mesmo instante
+        if (!this.cafeteria.checkServiceLocked()) {
+            this.cafeteria.lockTheService();
+        }
     }
 }

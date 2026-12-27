@@ -1,54 +1,44 @@
 import { InternalQueue } from "@/domain/simulation-engine/system/internal-queue";
 import { Student } from "@/domain/simulation-engine/system/student";
 
-describe('InternalQueue', () => {
-    let internalQueue: InternalQueue;
+describe("InternalQueue", () => {
+    let queue: InternalQueue;
     let student1: Student;
     let student2: Student;
 
     beforeEach(() => {
-        internalQueue = new InternalQueue(2); // Limite de 2 estudantes na fila
-        student1 = new Student(10, 2); // registrationTime = 10, tableTime = 2
-        student2 = new Student(15, 3); // registrationTime = 15, tableTime = 3
+        queue = new InternalQueue(2);
+        student1 = new Student(10, 2, 5);
+        student2 = new Student(10, 2, 5);
     });
 
-    it('should add a student to the queue', () => {
-        internalQueue.addStudent(student1);
-        expect(internalQueue.checkSizeOfQueue()).toBe(1);
+    it("mantém a ordem FIFO", () => {
+        queue.addStudent(student1);
+        queue.addStudent(student2);
+        expect(queue.removeStudent()).toBe(student1);
+        expect(queue.removeStudent()).toBe(student2);
     });
 
-    it('should throw an error when adding a student to a full queue', () => {
-        internalQueue.addStudent(student1);
-        internalQueue.addStudent(student2);
-        expect(() => internalQueue.addStudent(student1)).toThrow("Não é possível adicionar um estudante a uma fila interna que já está cheia.");
+    it("informa tamanho, limite e se está cheia", () => {
+        expect(queue.getInternalQueueLimit()).toBe(2);
+        expect(queue.checkInternalQueueLimitRecheadMaximum()).toBe(false);
+        queue.addStudent(student1);
+        queue.addStudent(student2);
+        expect(queue.checkSizeOfQueue()).toBe(2);
+        expect(queue.checkInternalQueueLimitRecheadMaximum()).toBe(true);
     });
 
-    it('should remove a student from the queue', () => {
-        internalQueue.addStudent(student1);
-        const removedStudent = internalQueue.removeStudent();
-        expect(removedStudent).toBe(student1);
-        expect(internalQueue.checkSizeOfQueue()).toBe(0);
+    it("recusa entrada quando está cheia", () => {
+        queue.addStudent(student1);
+        queue.addStudent(student2);
+        expect(() => queue.addStudent(new Student(1, 1, 1))).toThrow(
+            "Não é possível adicionar um estudante a uma fila interna que já está cheia."
+        );
     });
 
-    it('should throw an error when removing a student from an empty queue', () => {
-        expect(() => internalQueue.removeStudent()).toThrow("Não é possível remover estudantes de uma fila que está vazia.");
-    });
-
-    it('should check if the queue limit is reached', () => {
-        internalQueue.addStudent(student1);
-        expect(internalQueue.checkInternalQueueLimitRecheadMaximum()).toBe(false);
-
-        internalQueue.addStudent(student2);
-        expect(internalQueue.checkInternalQueueLimitRecheadMaximum()).toBe(true);
-    });
-
-    it('should check the size of the queue', () => {
-        expect(internalQueue.checkSizeOfQueue()).toBe(0);
-        internalQueue.addStudent(student1);
-        expect(internalQueue.checkSizeOfQueue()).toBe(1);
-    });
-
-    it('should get the internal queue limit', () => {
-        expect(internalQueue.getInternalQueueLimit()).toBe(2);
+    it("recusa remoção de fila vazia", () => {
+        expect(() => queue.removeStudent()).toThrow(
+            "Não é possível remover estudantes de uma fila que está vazia."
+        );
     });
 });

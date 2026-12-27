@@ -1,3 +1,4 @@
+import { MetricOverTime } from "@/domain/data-management/Entities/simulation-results";
 import { Card } from "../components/ui/card";
 import {
   LineChart,
@@ -10,7 +11,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const ChartCard = ({ title, data, dataKey, yAxisLabel, lineColor }) => (
+interface ChartCardProps {
+  title: string;
+  data: MetricOverTime[];
+  dataKey: keyof MetricOverTime;
+  yAxisLabel: string;
+  lineColor: string;
+}
+
+const ChartCard = ({ title, data, dataKey, yAxisLabel, lineColor }: ChartCardProps) => (
   <Card className="p-6">
     <h3 className="text-lg font-semibold mb-4">{title}</h3>
     <div className="h-[400px]">

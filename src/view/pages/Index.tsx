@@ -47,10 +47,14 @@ const Index = () => {
     const stopSimulation = adapters.simEngine.startSimulation(
       simulation,
       (progress) => {
-        setRunningSimulations((prev) => ({
-          ...prev,
-          [simulation.id!]: progress,
-        }));
+        setRunningSimulations((prev) => {
+          if (progress >= 100) {
+            // Concluída: libera o botão de execução novamente.
+            const { [simulation.id!]: _finished, ...rest } = prev;
+            return rest;
+          }
+          return { ...prev, [simulation.id!]: progress };
+        });
 
         if (progress >= 100) {
           toast({

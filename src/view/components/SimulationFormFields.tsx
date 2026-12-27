@@ -1,5 +1,6 @@
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { SimulationParameters } from "@/domain/data-management/Entities/simulation-parameters";
 
 /**
  * Fields component for the SimulationForm.
@@ -7,7 +8,16 @@ import { Label } from "../components/ui/label";
  * @param {Object} props.formData - Form data.
  * @param {Function} props.handleChange - Change handler function.
  */
-const SimulationFormFields = ({ formData, handleChange }) => {
+interface SimulationFormFieldsProps {
+  formData: { name: string; parameters: SimulationParameters };
+  handleChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    field: string,
+    isParameter?: boolean
+  ) => void;
+}
+
+const SimulationFormFields = ({ formData, handleChange }: SimulationFormFieldsProps) => {
   return (
     <>
       <div className="space-y-2">
@@ -149,7 +159,7 @@ const SimulationFormFields = ({ formData, handleChange }) => {
         >
           <option value="normal">Normal</option>
           <option value="exp">Exponencial</option>
-          <option value="uniform">Uniform</option>
+          <option value="uniform">Uniforme</option>
         </select>
       </div>
     </>
