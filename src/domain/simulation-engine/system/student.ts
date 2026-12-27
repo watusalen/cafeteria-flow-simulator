@@ -87,7 +87,7 @@ export class Student {
      * @throws {Error} - Lança um erro se os momentos de chegada ou atendimento não estiverem definidos.
      */
     public getTimeToServe(): number {
-        if (!this.arrivalMoment || !this.serviceMoment) {
+        if (this.arrivalMoment === undefined || this.serviceMoment === undefined) {
             throw new Error("Os momentos de chegada e atendimento devem ser definidos antes de calcular o tempo de atendimento.");
         }
         return this.serviceMoment - this.arrivalMoment;
@@ -101,7 +101,8 @@ export class Student {
      * @throws {Error} - Lança um erro se o momento de chegada não estiver definido.
      */
     public getArrivalMoment(): number {
-        if (!this.arrivalMoment) {
+        // Comparação explícita com undefined: o instante 0 é um momento válido.
+        if (this.arrivalMoment === undefined) {
             throw new Error("O momento de chegada do estudante não foi definido.");
         }
         return this.arrivalMoment;
@@ -115,7 +116,7 @@ export class Student {
      * @throws {Error} - Lança um erro se o momento de atendimento não estiver definido.
      */
     public getServiceMoment(): number {
-        if (!this.serviceMoment) {
+        if (this.serviceMoment === undefined) {
             throw new Error("O momento de atendimento do estudante não foi definido.");
         }
         return this.serviceMoment;

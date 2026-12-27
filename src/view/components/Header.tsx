@@ -1,8 +1,13 @@
 import { Plus } from "lucide-react";
 import { Button } from "./ui/button";
-import { useNavigate } from "react-router-dom";
 
-const Header = ({ navigate }) => {
+import { NavigateFunction } from "react-router-dom";
+
+interface HeaderProps {
+  navigate: NavigateFunction;
+}
+
+const Header = ({ navigate }: HeaderProps) => {
   return (
     <div className="flex justify-between items-center mb-8">
       <h1 className="text-3xl font-bold">Simulador de Fluxo do Refeitório - IFPI</h1>

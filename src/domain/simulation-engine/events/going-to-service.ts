@@ -33,32 +33,30 @@ export class GoingToService extends Event {
      * para desbloquear a catraca, agenda o evento de ida para a mesa após o atendimento, e registra o tempo de espera.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Transição da Fila Interna para o Atendimento: ${this.getTimeStamp()}`);
+
+        // Só inicia o atendimento se o primeiro da fila interna puder ser atendido agora
+        if (!this.cafeteria.canStartService()) {
+            return;
+        }
 
         // Alteração do estado do sistema: move o estudante da fila interna para o atendimento
         const student: Student = this.cafeteria.moveStudentFromInternalQueueToService();
+        const serviceStart: number = this.getTimeStamp();
+        const serviceEnd: number = serviceStart + student.getAttendedTime();
+        // O momento de atendimento é o início do serviço, para que o tempo de espera seja
+        // a diferença entre a chegada e o início (e não inclua o tempo de atendimento).
+        student.setServiceMoment(serviceStart);
 
-        // Variáveis de controle e circunstâncias para gerar novos eventos
-        const manyStudentsAreInInternalQueue: number = this.cafeteria.checkInternalQueueSize();
-        const internalQueueLimit: number = this.cafeteria.getInternalQueueLimit();
-        const placesForTheTurnstileRelease: number = this.cafeteria.geturnstileLimit();
-        const internalQueueSmallerThanLimit: boolean = (internalQueueLimit - manyStudentsAreInInternalQueue) >= placesForTheTurnstileRelease;
-        const studentTimeToBeAttended: number = this.getTimeStamp() + student.getAttendedTime();
-        const turnstileAreLocked: boolean = this.cafeteria.checkTurnstileLocked();
-        student.setServiceMoment(studentTimeToBeAttended);
-
-        // Se a fila interna tiver espaço suficiente para desbloquear a catraca, agenda o desbloqueio
-        if (internalQueueSmallerThanLimit && turnstileAreLocked) {
-            const scheduling01: Event = new UnlockTurnstile(this.getTimeStamp(), this.cafeteria, this.machine);
-            this.machine.addEvent(scheduling01);
+        // Se a fila interna tiver espaço suficiente para liberar a catraca, agenda o desbloqueio
+        if (this.cafeteria.canReleaseTurnstile()) {
+            this.machine.addEvent(new UnlockTurnstile(serviceStart, this.cafeteria, this.machine));
         }
 
-        // Agenda o evento de ida para a mesa após o tempo de atendimento
-        const scheduling02: Event = new GoingToTable(studentTimeToBeAttended, this.cafeteria, this.machine);
-        this.machine.addEvent(scheduling02);
+        // Agenda o evento de ida para a mesa ao fim do atendimento
+        this.machine.addEvent(new GoingToTable(serviceEnd, this.cafeteria, this.machine));
 
-        // Observações: registra o tempo de espera do estudante
+        // Observações: registra o tempo de espera e o atendimento do estudante
         this.machine.getObservator().observeWaitingTime(student.getTimeToServe());
+        this.machine.getObservator().observeStudentServed();
     }
 }

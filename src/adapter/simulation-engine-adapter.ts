@@ -33,14 +33,15 @@ export class SimulationEngineAdapter implements SimulationEngineAdapterI {
     onProgressUpdate: (progress: number) => void,
     onError: (error: Error) => void
   ): () => void {
-    simulation.results = null;
+    simulation.results = undefined;
     simulation.status = "running";
-    simulation.completedAt = null;
-    //this.simulationManagement.updateSimulation(simulation);
+    simulation.completedAt = undefined;
 
     return this.simulator.startSimulation(simulation, (progress) => {
       if (progress >= 100) {
-        this.simulationManagement.updateSimulation(simulation).then((updatedSimulation) => {
+        simulation.status = "completed";
+        simulation.completedAt = new Date().toISOString();
+        this.simulationManagement.updateSimulation(simulation).then(() => {
           onProgressUpdate(100);
         }).catch((error) => {
           onError(error);

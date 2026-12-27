@@ -30,17 +30,16 @@ export class UnlockService extends Event {
      * se houver estudantes na fila interna.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Atendimento destrancado: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: desbloqueia o serviço
+        // Pode ter sido agendado mais de uma vez: se o atendimento já estiver destrancado, não faz nada
+        if (!this.cafeteria.checkServiceLocked()) {
+            return;
+        }
         this.cafeteria.unlockTheService();
 
-        // Variáveis de controle e circunstâncias para gerar novos eventos
-        const hasSomeoneInInternalQueue: boolean = this.cafeteria.hasSomeoneInInternalQueue();
-
-        // Se houver estudantes na fila interna, agenda a ida para o atendimento
-        if (hasSomeoneInInternalQueue) {
+        // Se o atendimento puder começar, agenda a ida para o atendimento
+        if (this.cafeteria.canStartService()) {
             const scheduling: Event = new GoingToService(this.getTimeStamp(), this.cafeteria, this.machine);
             this.machine.addEvent(scheduling);
         }

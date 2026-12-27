@@ -1,5 +1,4 @@
 import { MetricOverTime, SimulationResults } from "@/domain/data-management/Entities/simulation-results";
-import { InternalQueue } from "../system/internal-queue";
 
 /**
  * @class Observator
@@ -163,7 +162,6 @@ export class Observator {
         this.simulationEndTime = 0;
         this.realStartTime = 0;
         this.realEndTime = 0;
-        console.log(`Tempo real de quando começou: ${this.realStartTime}`);
     }
 
     /**
@@ -178,10 +176,10 @@ export class Observator {
 
     /**
      * @public
-     * @method observeStudentAttended
-     * @description Incrementa o número de estudantes atendidos.
+     * @method observeStudentServed
+     * @description Incrementa o número de estudantes que iniciaram o atendimento.
      */
-    public observeStudentAttended(): void {
+    public observeStudentServed(): void {
         this.numberOfStudentsServed++;
     }
 
@@ -224,28 +222,29 @@ export class Observator {
         }
     }
 
+    private static average(values: number[]): number {
+        if (values.length === 0) {
+            return 0;
+        }
+        return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    /**
+     * @public
+     * @method computeResults
+     * @returns {SimulationResults} - Métricas médias calculadas a partir das observações.
+     * @description Calcula as médias finais. Não altera os acumuladores, então pode ser
+     * chamado mais de uma vez sem contar valores em dobro. Sem observações, a média é 0
+     * em vez de NaN.
+     */
     public computeResults(): SimulationResults {
-        let simulationDurationRealInMiliseconds: number = this.realEndTime - this.realStartTime;
-        this.simulationDurationReal = simulationDurationRealInMiliseconds / 1000;
+        this.simulationDurationReal = (this.realEndTime - this.realStartTime) / 1000;
 
-        for (let i = 0; i < this.internalQueueSizeOverTime.length; i++) {
-            this.sumAverageInternalQueue += this.internalQueueSizeOverTime[i].value;
-        }
-        this.sumAverageInternalQueue = this.sumAverageInternalQueue / this.internalQueueSizeOverTime.length;
-        this.avgInternalQueue = this.sumAverageInternalQueue;
-        console.log(`MÉDIO FILA INTERNA: ${this.avgInternalQueue}`);
-
-        for (let i = 0; i < this.externalQueueSizeOverTime.length; i++) {
-            this.sumAverageExternalQueue += this.externalQueueSizeOverTime[i].value;
-        }
-        this.sumAverageExternalQueue = this.sumAverageExternalQueue / this.externalQueueSizeOverTime.length;
-        this.avgExternalQueue = this.sumAverageExternalQueue;
-        console.log(`MÉDIO FILA EXTERNA: ${this.avgExternalQueue}`);
-
-        this.sumAverageWaitTime = this.sumAverageWaitTime / this.numberOfStudentsServed;
-        this.averageWaitTime = this.sumAverageWaitTime;
-        console.log(`TEMPO MÉDIO DE ESPERA: ${this.averageWaitTime}`);
-        console.log(this.internalQueueSizeOverTime);
+        this.avgInternalQueue = Observator.average(this.internalQueueSizeOverTime.map(m => m.value));
+        this.avgExternalQueue = Observator.average(this.externalQueueSizeOverTime.map(m => m.value));
+        this.averageWaitTime = this.numberOfStudentsServed === 0
+            ? 0
+            : this.sumAverageWaitTime / this.numberOfStudentsServed;
 
         return new SimulationResults(this.internalQueueSizeOverTime,
             this.externalQueueSizeOverTime,

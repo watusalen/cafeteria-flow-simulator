@@ -33,21 +33,18 @@ const SimulationForm = () => {
   });
 
   useEffect(() => {
-    if (id) {
-      loadSimulation();
-    }
+    if (!id) return;
+    const loadSimulation = async () => {
+      const simulation = await adapters.simManagement.getSimulation(id);
+      if (simulation) {
+        setFormData({
+          name: simulation.name,
+          parameters: { ...simulation.parameters },
+        });
+      }
+    };
+    loadSimulation();
   }, [id]);
-
-  const loadSimulation = async () => {
-    const simulations = await adapters.simManagement.getAllSimulations();
-    const simulation = simulations.find((s) => s.id === id);
-    if (simulation) {
-      setFormData({
-        name: simulation.name,
-        parameters: { ...simulation.parameters },
-      });
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +73,8 @@ const SimulationForm = () => {
       toast({
         variant: "destructive",
         title: "Erro",
-        description: "Ocorreu um erro ao salvar a simulação.",
+        description:
+          error instanceof Error ? error.message : "Ocorreu um erro ao salvar a simulação.",
       });
     } finally {
       setLoading(false);

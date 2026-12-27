@@ -38,8 +38,6 @@ export class GoingToHome extends Event {
      * Remove o estudante do refeitório e verifica se o serviço precisa ser desbloqueado.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Transição da Mesa para Casa: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: remove o estudante do refeitório
         this.cafeteria.removeStudentFromCafeteria(this.student);

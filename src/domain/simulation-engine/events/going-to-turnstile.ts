@@ -30,8 +30,12 @@ export class GoingToTurnstile extends Event {
      * e agenda o evento de ida para a fila interna.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Transição da Fila Externa para a Catraca: ${this.getTimeStamp()}`);
+
+        // Pode ter sido agendado por mais de um evento: se a catraca não puder receber
+        // ninguém neste instante, o evento não faz nada (outro evento reagendará).
+        if (!this.cafeteria.canAdmitStudentToTurnstile()) {
+            return;
+        }
 
         // Alteração do estado do sistema: move o estudante da fila externa para a catraca
         const studentTimeToTypeInTurnstile: number = this.cafeteria.moveStudentFromExternalQueueToTurnstile();

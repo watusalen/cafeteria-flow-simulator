@@ -1,7 +1,6 @@
 
 import { Button } from "../components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 /**
  * Header component for the SimulationForm.

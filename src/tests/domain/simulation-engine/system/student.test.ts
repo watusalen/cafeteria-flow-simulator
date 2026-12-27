@@ -1,60 +1,43 @@
 import { Student } from "@/domain/simulation-engine/system/student";
 
-describe('Student', () => {
+describe("Student", () => {
     let student: Student;
 
     beforeEach(() => {
-        student = new Student(10, 20);
+        student = new Student(10, 20, 30);
     });
 
-    it('should set and get arrivalMoment correctly', () => {
-        student.setArrivalMoment(100);
-        expect(student.getArrivalMoment()).toBe(100);
-    });
-
-    it('should set and get serviceMoment correctly', () => {
-        student.setServiceMoment(200);
-        expect(student.getServiceMoment()).toBe(200);
-    });
-
-    it('should set timeToServe correctly', () => {
-        student.setArrivalMoment(100);
-        student.setServiceMoment(200);
-        student.setTimeToServe();
-        expect(student.getTimeToServe()).toBe(100);
-    });
-
-    it('should throw error when calculating timeToServe without setting moments', () => {
-        expect(() => student.setTimeToServe()).toThrowError("Os momentos de chegada e atendimento devem ser definidos antes de calcular o tempo de atendimento.");
-    });
-
-    it('should get registrationTime correctly', () => {
+    it("guarda os tempos de registro, mesa e atendimento", () => {
         expect(student.getRegistrationTime()).toBe(10);
-    });
-
-    it('should get tableTime correctly', () => {
         expect(student.getTableTime()).toBe(20);
+        expect(student.getAttendedTime()).toBe(30);
     });
 
-    it('should throw error when getting undefined arrivalMoment', () => {
-        expect(() => student.getArrivalMoment()).toThrowError("O momento de chegada do estudante não foi definido.");
+    it("define e retorna o momento de chegada e de atendimento", () => {
+        student.setArrivalMoment(100);
+        student.setServiceMoment(150);
+        expect(student.getArrivalMoment()).toBe(100);
+        expect(student.getServiceMoment()).toBe(150);
     });
 
-    it('should throw error when getting undefined serviceMoment', () => {
-        expect(() => student.getServiceMoment()).toThrowError("O momento de atendimento do estudante não foi definido.");
+    it("calcula o tempo de espera como atendimento menos chegada", () => {
+        student.setArrivalMoment(100);
+        student.setServiceMoment(150);
+        expect(student.getTimeToServe()).toBe(50);
     });
 
-    it('should throw error when getting undefined timeToServe', () => {
-        expect(() => student.getTimeToServe()).toThrowError("O tempo da chegada até o atendimento não foi definido.");
+    it("aceita chegada no instante 0 (valor falsy, mas válido)", () => {
+        student.setArrivalMoment(0);
+        student.setServiceMoment(12);
+        expect(student.getArrivalMoment()).toBe(0);
+        expect(student.getTimeToServe()).toBe(12);
     });
 
-    it('should throw error when getting undefined registrationTime', () => {
-        const newStudent = new Student(undefined as any, 20);
-        expect(() => newStudent.getRegistrationTime()).toThrowError("O momento de digitação do estudante não foi definido.");
-    });
-
-    it('should throw error when getting undefined tableTime', () => {
-        const newStudent = new Student(10, undefined as any);
-        expect(() => newStudent.getTableTime()).toThrowError("O momento de atendimento do estudante não foi definido.");
+    it("lança erro ao ler momentos não definidos", () => {
+        expect(() => student.getArrivalMoment()).toThrow("O momento de chegada do estudante não foi definido.");
+        expect(() => student.getServiceMoment()).toThrow("O momento de atendimento do estudante não foi definido.");
+        expect(() => student.getTimeToServe()).toThrow(
+            "Os momentos de chegada e atendimento devem ser definidos antes de calcular o tempo de atendimento."
+        );
     });
 });

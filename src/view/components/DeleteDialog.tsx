@@ -10,12 +10,19 @@ import {
 } from "./ui/alert-dialog";
 import { Simulation } from "@/domain/data-management/Entities/simulation";
 
+interface DeleteDialogProps {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  selectedSimulation: Simulation | null;
+  handleDeleteSimulation: (simulation: Simulation) => unknown;
+}
+
 const DeleteDialog = ({
   open,
   setOpen,
   selectedSimulation,
   handleDeleteSimulation,
-}) => {
+}: DeleteDialogProps) => {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>

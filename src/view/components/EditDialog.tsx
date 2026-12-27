@@ -8,10 +8,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "./ui/alert-dialog";
+import { NavigateFunction } from "react-router-dom";
 import { Simulation } from "@/domain/data-management/Entities/simulation";
-import { useNavigate } from "react-router-dom";
 
-const EditDialog = ({ open, setOpen, selectedSimulation, navigate }) => {
+interface EditDialogProps {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  selectedSimulation: Simulation | null;
+  navigate: NavigateFunction;
+}
+
+const EditDialog = ({ open, setOpen, selectedSimulation, navigate }: EditDialogProps) => {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>

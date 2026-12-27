@@ -28,10 +28,11 @@ export class LockTurnstile extends Event {
      * Bloqueia a catraca no refeitório.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Catraca trancada: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: bloqueia a catraca
-        this.cafeteria.lockTheTurnstile();
+        // Idempotente: a catraca pode já estar trancada por outro evento de mesmo instante
+        if (!this.cafeteria.checkTurnstileLocked()) {
+            this.cafeteria.lockTheTurnstile();
+        }
     }
 }

@@ -30,17 +30,16 @@ export class UnlockTurnstile extends Event {
      * se houver estudantes na fila externa.
      */
     processEvent(): void {
-        // Log do evento
-        console.log(`Evento - Catraca destrancada: ${this.getTimeStamp()}`);
 
         // Alteração do estado do sistema: desbloqueia a catraca
+        // Pode ter sido agendado mais de uma vez: se a catraca já estiver destrancada, não faz nada
+        if (!this.cafeteria.checkTurnstileLocked()) {
+            return;
+        }
         this.cafeteria.unlockTheTurnstile();
 
-        // Variáveis de controle e circunstâncias para gerar novos eventos
-        const hasSomeoneInExternalQueue: boolean = this.cafeteria.hasSomeoneInExternalQueue();
-
-        // Se houver estudantes na fila externa, agenda a ida para a catraca
-        if (hasSomeoneInExternalQueue) {
+        // Se a catraca puder receber alguém, agenda a ida para a catraca
+        if (this.cafeteria.canAdmitStudentToTurnstile()) {
             const scheduling: Event = new GoingToTurnstile(this.getTimeStamp(), this.cafeteria, this.machine);
             this.machine.addEvent(scheduling);
         }

@@ -2,7 +2,17 @@ import { Card } from "./ui/card";
 import { Progress } from "./ui/progress";
 import { Play, Eye, Edit2, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
+import { NavigateFunction } from "react-router-dom";
 import { Simulation } from "@/domain/data-management/Entities/simulation";
+
+interface SimulationListProps {
+  simulations: Simulation[];
+  runningSimulations: Record<string, number>;
+  handleRunSimulation: (simulation: Simulation) => unknown;
+  navigate: NavigateFunction;
+  confirmEdit: (simulation: Simulation) => void;
+  confirmDelete: (simulation: Simulation) => void;
+}
 
 const SimulationList = ({
   simulations,
@@ -11,7 +21,7 @@ const SimulationList = ({
   navigate,
   confirmEdit,
   confirmDelete,
-}) => {
+}: SimulationListProps) => {
   return (
     <div className="grid gap-4">
       {simulations.map((simulation) => (

@@ -26,7 +26,7 @@ export class SimulationManagementAdapter implements SimulationManagementAdapterI
    * @returns Uma promessa que resolve para a simulação atualizada ou undefined em caso de falha.
    */
   async updateSimulation(simulation: Simulation): Promise<Simulation | undefined> {
-    const existing = this.simulationRepository.getById(simulation.id);
+    const existing = await this.simulationRepository.getById(simulation.id);
     if (!existing) {
       throw new Error("Simulation not found");
     }

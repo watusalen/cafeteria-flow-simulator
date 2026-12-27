@@ -28,18 +28,30 @@ export class SimulationRepository implements SimulationRepositoryI {
   }
 
   /**
+   * Gera um identificador único. crypto.randomUUID só existe em contextos seguros
+   * (https ou localhost), então há um fallback para outros casos, como acesso por
+   * http em outro endereço da rede.
+   */
+  private generateId(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  /**
    * @public
    * @async
    * @method save
    * @param {Simulation} simulation - A simulação a ser salva.
    * @returns {Promise<void>} - Uma promessa que resolve quando a simulação é salva.
-   * @description Salva uma simulação no localStorage. Se a simulação já tiver um ID, ela é deletada antes de ser salva novamente com um novo ID.
+   * @description Salva uma simulação no localStorage. Um ID novo é gerado somente quando a
+   * simulação ainda não tem um, assim o ID permanece estável entre atualizações.
    */
   async save(simulation: Simulation): Promise<void> {
-    if (simulation.id) {
-      this.delete(simulation.id);
+    if (!simulation.id) {
+      simulation.id = this.generateId();
     }
-    simulation.id = crypto.randomUUID();
     localStorage.setItem(this.getStorageKey(simulation.id), JSON.stringify(simulation));
   }
 
@@ -52,7 +64,7 @@ export class SimulationRepository implements SimulationRepositoryI {
    * @description Recupera uma simulação do localStorage pelo seu ID.
    */
   async getById(id: string): Promise<Simulation | null> {
-    let data = localStorage.getItem(this.getStorageKey(id));
+    const data = localStorage.getItem(this.getStorageKey(id));
     return data ? JSON.parse(data) : null;
   }
 
@@ -64,11 +76,11 @@ export class SimulationRepository implements SimulationRepositoryI {
    * @description Recupera todas as simulações armazenadas no localStorage.
    */
   async getAll(): Promise<Simulation[]> {
-    let simulations: Simulation[] = [];
+    const simulations: Simulation[] = [];
     for (let i = 0; i < localStorage.length; i++) {
-      let key = localStorage.key(i);
+      const key = localStorage.key(i);
       if (key && key.startsWith(this.storagePrefix)) {
-        let data = localStorage.getItem(key);
+        const data = localStorage.getItem(key);
         if (data) {
           simulations.push(JSON.parse(data));
         }

@@ -151,7 +151,43 @@ export class Cafeteria {
         return this.internalQueue.getInternalQueueLimit();
     }
 
-    public geturnstileLimit(): number {
+    public getTurnstileLimit(): number {
         return this.turnstile.getTurnstileLimit();
+    }
+
+    /**
+     * Indica se a catraca pode receber o próximo estudante da fila externa:
+     * há alguém esperando, a catraca está livre e destrancada e a fila interna
+     * ainda tem espaço.
+     */
+    public canAdmitStudentToTurnstile(): boolean {
+        return this.hasSomeoneInExternalQueue()
+            && !this.hasSomeoneInTurnstile()
+            && !this.checkTurnstileLocked()
+            && !this.internalQueue.checkInternalQueueLimitRecheadMaximum();
+    }
+
+    /**
+     * Indica se o primeiro da fila interna pode iniciar o atendimento.
+     */
+    public canStartService(): boolean {
+        return this.hasSomeoneInInternalQueue()
+            && !this.hasSomeoneInService()
+            && !this.checkServiceLocked()
+            && this.hasTableAvaliable();
+    }
+
+    /**
+     * Indica se a catraca trancada deve ser liberada: a fila interna precisa
+     * ter espaço para o limite de liberação (QAL). Esse limite é ajustado para
+     * no máximo a capacidade da fila, caso contrário a catraca nunca abriria.
+     */
+    public canReleaseTurnstile(): boolean {
+        if (!this.checkTurnstileLocked()) {
+            return false;
+        }
+        const freePlaces = this.getInternalQueueLimit() - this.checkInternalQueueSize();
+        const requiredPlaces = Math.min(this.getTurnstileLimit(), this.getInternalQueueLimit());
+        return freePlaces >= requiredPlaces;
     }
 }
